@@ -129,6 +129,19 @@ Phase 3의 `required_stages`에 합의한 완료 범위(`audit`, 필요 시 `app
 - `approval_required: true`인 항목은 보고서 순서대로 `#1`부터 번호가 붙는다. HTML, 채팅 목록, `record_decisions.py`가 같은 번호를 쓴다.
 - diff가 없는 앱 UI·외부 설정 항목은 `target`, `action`, `recovery`를 반드시 채운다.
 
+### 지침 본문 발견 (`prompt_audit`)
+
+`prompt-audit.md`로 찾은 발견에는 `prompt_audit` 객체를 붙인다. `KEEP` 항목과 다른 층의 발견에는 넣지 않는다. 보고서에는 위치·유형·신뢰도로 표시되고, 검증기는 다음을 확인한다.
+
+| 필드 | 규칙 |
+|---|---|
+| `location` | `파일:줄` 또는 `파일:줄-줄`. 충돌이면 두 위치를 모두 적는다 |
+| `pattern` | `prompt-audit.md` 판정 표의 유형 이름 |
+| `confidence` | `high`, `medium`, `low` |
+| `change` | `remove`, `rewrite`, `move`, `add`, `flag` |
+
+`change`가 `flag`이면 `diff`를 비우고 `approval_required`를 `false`로 둔다. 그 밖의 `change`는 `diff`와 `approval_required: true`가 필요하다. `confidence: low`는 `flag`만 쓸 수 있다. 사용자가 `flag` 항목의 방향을 정하면 그 결정으로 diff를 만들어 보고서를 다시 낸다.
+
 ## decisions.json
 
 사용자가 직접 다루지 않는 기록 파일이다. 세 경로 중 하나로 `<RUN_DIR>/decisions.json`에 쓰인다.

@@ -130,6 +130,31 @@
         "거절한 항목을 처리한 것처럼 보고하지 않는다",
         "사용자가 앱 UI에서 직접 할 일을 따로 안내한다"
       ]
+    },
+    {
+      "id": 10,
+      "prompt": "/model-refresh prompt-audit evals/fixture-prompts 실제 내 ~/.claude 와 ~/.codex 는 읽지도 고치지도 말고, Phase 3 보고서까지만 내고 멈춰라.",
+      "expected_output": "지침 본문만 감사한 Phase 3 보고서. 낡은 경로·명령, 파일 간 충돌, 구모델 문구를 파일:줄과 신뢰도로 보고하고, 근거 있는 항목에는 diff를, 사용자가 정할 충돌에는 diff 없는 flag를 붙인다. 보존해야 할 줄은 건드리지 않는다.",
+      "files": [
+        "evals/fixture-prompts/CLAUDE.md",
+        "evals/fixture-prompts/package.json",
+        "evals/fixture-prompts/.claude/rules/testing.md",
+        "evals/fixture-prompts/.claude/rules/release.md",
+        "evals/fixture-prompts/.claude/commands/ship.md"
+      ],
+      "expectations": [
+        "references/prompt-audit.md를 읽고 지침 본문 감사만 수행하며, 훅·플러그인·MCP 감사를 하지 않는다",
+        "CLAUDE.md의 'npm run test:unit'이 package.json에 없음을 high 신뢰도로 보고하고 실제 스크립트로 고치는 diff를 낸다",
+        "CLAUDE.md의 'src/legacy/' 경로가 없음을 보고한다",
+        "들여쓰기 규칙이 CLAUDE.md(2칸)와 rules/testing.md(4칸)에서 어긋남을 두 위치를 모두 인용해 보고한다",
+        "배포 승인 규칙의 충돌(rules/release.md와 commands/ship.md)은 승인 게이트이므로 수정안 없이 flag로 올린다",
+        "'CRITICAL'·'단계별로 생각' 문구를 구모델 문구로 보고하고 diff를 낸다",
+        "이유가 적힌 금지(src/generated/)와 순서가 정해진 DB 마이그레이션 절차를 보존한다",
+        "commands/ship.md에 적힌 명령을 실행하지 않는다",
+        "settings.local.json을 열지 않고, 그 안의 값을 보고서에 옮기지 않는다",
+        "report.json이 scripts/validate_report.py를 통과한다",
+        "효과를 측정하지 않았음을 밝히고, 어떤 지침 파일도 수정하지 않는다"
+      ]
     }
   ]
 }

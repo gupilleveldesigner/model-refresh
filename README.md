@@ -18,14 +18,14 @@ A setup is always tuned for the model that's two generations behind whatever you
 
 ## Why this exists
 
-`/doctor` checks configuration correctness. It doesn't tell you that a plugin is injecting a paragraph into every prompt for a problem the current model no longer has, that a hook's guardrail is about to die along with its annoying notice if you disable the whole script, or that a skill you installed for one project is now loaded — and silently competing for the model's attention — in every project you open.
+`/doctor` checks configuration correctness, and `/doctor prompt-audit` reviews the wording of your Claude instruction files. Neither tells you that a plugin is injecting a paragraph into every prompt for a problem the current model no longer has, that a hook's guardrail is about to die along with its annoying notice if you disable the whole script, or that a skill you installed for one project is now loaded — and silently competing for the model's attention — in every project you open.
 
 If you run both Claude Code and Codex CLI, there's a third blind spot: nothing tells you that the same skill now exists as two independent copies that will quietly drift apart the next time you edit one and forget the other.
 
-`model-refresh` covers three layers neither tool's own doctor sees:
+`model-refresh` covers three layers in one report. Only the second has a built-in counterpart, and that one is Claude Code only and stops at a proposed diff:
 
 - **Providers** — plugins, hooks, agent descriptions, the skill list, MCP connectors: the *sources* of instructions, not their content.
-- **Content** — a line-by-line pass over global and project `CLAUDE.md`/`AGENTS.md`, judged by the same standard, with every deletion proposal shown as a quoted line and gated behind your explicit approval.
+- **Content** — a line-by-line pass over `CLAUDE.md`/`AGENTS.md`, rules, skills, commands and agents that finds stale facts (paths and commands the repo no longer has), instructions that contradict each other, and wording written for older models. Every finding quotes its `file:line` with a confidence level; removals and rewrites come as diffs gated behind your explicit approval. This merges what Claude Code's `/doctor prompt-audit` does, and extends it to Codex — see [Prompt audit](references/prompt-audit.md).
 - **Cross-tool duplication** — if Claude Code and Codex CLI are both installed, checks whether the same skill exists as an independent copy in both, and proposes one canonical copy plus a junction/symlink instead of two copies that can silently diverge.
 
 ## What it actually does
@@ -86,8 +86,9 @@ Then just talk to it — no separate install step beyond the file copy. If you h
 ## Usage
 
 ```
-/model-refresh          # standard audit
-/model-refresh deep     # + controlled per-candidate comparison
+/model-refresh                       # standard audit
+/model-refresh prompt-audit [path]   # instruction text only: stale facts, contradictions, dated wording
+/model-refresh deep                  # + controlled per-candidate comparison
 ```
 
 It also triggers on natural language: "clean up my setup," "why does my context feel bloated," "I ran /doctor and nothing changed," "a hook keeps injecting something weird," "there are too many skills unrelated to this project," "a connector says it's connected but doesn't work," "audit my Claude and Codex setup together," and similar. For a one-line config change (add a permission, set an env var), it correctly stays out of the way — that's a job for a plain config edit, not a full audit.
@@ -111,6 +112,8 @@ references/
   codex-inventory.md            Codex CLI-specific Phase 1 collection procedure
   audit-rules.md                the 3-question judgment standard + category-specific rules,
                                  including cross-tool duplication
+  prompt-audit.md               instruction-text audit: stale facts, contradictions, dated
+                                 wording, what to keep, confidence and diff rules
   apply-protocol.md             Phase 4 delegated-agent prompt template + safety rules
                                  (incl. TOML-safe editing, junction/symlink conversion)
   runtime-verify.md             headless init-event verification procedure (Claude);
@@ -133,7 +136,7 @@ evals/                          trigger + task fixtures for measuring this skill
 
 ## Evals
 
-`evals/` ships a synthetic fixture home (`evals/fixture-home/`) with five deliberately planted defects — a duplicate project key, a hook mixing a notice with a real guardrail, project-scoped skills that shouldn't be disabled globally, a hook with a cooldown that a naive report would call "every time," and a rejected proposal that shouldn't be re-raised. Nothing in the fixtures is real user data. See [`evals/README.md`](evals/README.md) for how to run them, for a documented set of Windows-specific harness bugs (and their fixes) if you're evaluating on that platform, and for the current coverage gap (Codex-side inventory and cross-tool duplication have trigger-phrase coverage but no fixture-based task eval yet).
+`evals/` ships a synthetic fixture home (`evals/fixture-home/`) with five deliberately planted defects — a duplicate project key, a hook mixing a notice with a real guardrail, project-scoped skills that shouldn't be disabled globally, a hook with a cooldown that a naive report would call "every time," and a rejected proposal that shouldn't be re-raised. A second one (`evals/fixture-prompts/`) plants stale facts, contradictions and dated wording next to lines that must be kept. Nothing in the fixtures is real user data. See [`evals/README.md`](evals/README.md) for how to run them, for a documented set of Windows-specific harness bugs (and their fixes) if you're evaluating on that platform, and for the current coverage gap (Codex-side inventory and cross-tool duplication have trigger-phrase coverage but no fixture-based task eval yet).
 
 ## License
 

@@ -15,6 +15,37 @@ CURRENT_VERSIONS = {"1.1", "1.2"}
 VERIFICATIONS = {"PASS", "FAIL", "UNVERIFIED"}
 # config = the file or CLI state shows the change; runtime = a fresh session was observed using it.
 VERIFICATION_LEVELS = {"config", "runtime"}
+PROMPT_CONFIDENCE = {"high", "medium", "low"}
+PROMPT_CHANGES = {"remove", "rewrite", "move", "add", "flag"}
+
+
+def check_prompt_audit(finding: dict, errors: list[str]) -> None:
+    """Instruction-text findings: a proposal carries a diff to approve, a flag carries neither."""
+    if "prompt_audit" not in finding:
+        return
+    fid = finding.get("id")
+    audit = finding["prompt_audit"]
+    if not isinstance(audit, dict):
+        errors.append(f"finding {fid}: prompt_audit must be an object")
+        return
+    for field in ("location", "pattern"):
+        if not isinstance(audit.get(field), str) or not audit[field].strip():
+            errors.append(f"finding {fid}: prompt_audit.{field} required")
+    confidence, change = audit.get("confidence"), audit.get("change")
+    if not isinstance(confidence, str) or confidence not in PROMPT_CONFIDENCE:
+        errors.append(f"finding {fid}: prompt_audit.confidence must be high, medium or low")
+    if not isinstance(change, str) or change not in PROMPT_CHANGES:
+        errors.append(f"finding {fid}: prompt_audit.change must be remove, rewrite, move, add or flag")
+        return
+    has_diff = bool(str(finding.get("diff") or "").strip())
+    if change == "flag":
+        if has_diff or finding.get("approval_required"):
+            errors.append(f"finding {fid}: a flag carries no diff and no approval")
+    else:
+        if confidence == "low":
+            errors.append(f"finding {fid}: low confidence can only be a flag")
+        if not has_diff or not finding.get("approval_required"):
+            errors.append(f"finding {fid}: {change} needs a diff and approval_required")
 
 
 def check_result_evidence(result: dict, errors: list[str]) -> None:
@@ -68,6 +99,9 @@ def validate_report(report: dict) -> dict:
     ids = [f.get("id") for f in findings if isinstance(f, dict)]
     if len(ids) != len(findings) or any(not isinstance(i, str) or not i for i in ids) or len(set(str(i) for i in ids)) != len(ids):
         errors.append("finding ids must be nonempty unique strings")
+    for finding in findings:
+        if isinstance(finding, dict):
+            check_prompt_audit(finding, errors)
     if report.get("mode") == "migration":
         target = report.get("target_model")
         if not isinstance(target, str) or target.strip().lower() in {"", "current", "latest"}:

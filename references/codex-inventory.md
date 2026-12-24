@@ -4,7 +4,7 @@ Phase 1에서 `~/.codex`가 존재할 때 수행한다. Codex의 설정 스키�
 
 ## 파일 구조
 
-- **`~/.codex/AGENTS.md`** — Claude의 CLAUDE.md에 대응하는 전역 라우터. 같은 판정 기준(모델이 스스로 알아낼 수 있는가)을 라인 단위로 적용한다.
+- **`~/.codex/AGENTS.md`** — Claude의 CLAUDE.md에 대응하는 전역 라우터. `audit-rules.md`의 기본 기준과 `prompt-audit.md`의 유형별 판정을 라인 단위로 적용한다. 프로젝트 루트와 하위 디렉토리의 `AGENTS.md`도 함께 수집한다.
 - **`~/.codex/config.toml`** — Claude라면 `settings.json` + `settings.local.json` + `~/.claude.json`을 합쳐놓은 자리다. 아래 섹션들을 읽는다:
   - `[mcp_servers.<name>]` — MCP 서버 등록. Claude의 `mcpServers`에 대응.
   - `[projects.'<절대경로>']` — 프로젝트별 설정. 경로 표기가 대소문자·슬래시 방향으로 갈릴 수 있으니(`c:\users\...` vs `C:\Users\...`), Claude의 이중 프로젝트 키 문제와 같은 방식으로 실물을 확인한다 — 같은 프로젝트가 다른 표기로 두 벌 있으면 어느 쪽이 반영되는지 실증 없이 한쪽만 고치지 않는다.

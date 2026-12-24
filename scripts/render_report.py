@@ -261,6 +261,12 @@ def findings_html(findings: list[dict], t: dict) -> str:
                 f'<button type="button" data-choice="defer">{esc(t["defer"])}</button></div>'
                 f'<textarea rows="2" placeholder="{esc(t["note"])}"></textarea></div>'
             )
+        audit = finding.get("prompt_audit") or {}
+        audit_html = (
+            f'<div><dt>{esc(audit.get("pattern"))}</dt><dd>{esc(audit.get("location"))} · '
+            f'{esc(t["confidence"])} {esc(audit.get("confidence"))}</dd></div>'
+            if audit else ""
+        )
         diff_block = (
             f'<details><summary>{esc(t["diff"])}</summary><pre class="diff">{esc(diff)}</pre></details>'
             if diff else ""
@@ -273,7 +279,7 @@ def findings_html(findings: list[dict], t: dict) -> str:
             f'<div class="finding-evidence"><p>{esc(finding.get("summary"))}</p><ul>{evidence_html}</ul></div>'
             f'<div class="finding-action"><b>{esc(finding.get("action"))}</b><small>{esc(finding.get("scope"))}</small></div></div>'
             '<div class="finding-extra">'
-            f'<dl><div><dt>{esc(t["target"])}</dt><dd>{esc(finding.get("target"))}</dd></div><div><dt>{esc(t["recovery"])}</dt><dd>{esc(finding.get("recovery"))}</dd></div></dl>'
+            f'<dl><div><dt>{esc(t["target"])}</dt><dd>{esc(finding.get("target"))}</dd></div><div><dt>{esc(t["recovery"])}</dt><dd>{esc(finding.get("recovery"))}</dd></div>{audit_html}</dl>'
             f'{diff_block}{approval}</div></article>'
         )
     return "".join(rows)
@@ -333,6 +339,8 @@ def render(data: dict, report_hash: str, saved: dict | None = None) -> str:
     top_cards = finding_cards(findings, t)
     details = findings_html(findings, t)
     metrics = metric_html(phase3.get("metrics") or [])
+    if phase3.get("summary"):
+        metrics = f'<p>{esc(phase3["summary"])}</p>' + metrics
     for warning in contract["warnings"]:
         metrics += f"<p>{esc(warning)}</p>"
     review = data.get("model_review") or {}

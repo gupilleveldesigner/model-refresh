@@ -81,6 +81,38 @@ class ReportTests(unittest.TestCase):
         r = sample(); r["phase5"] = None; del r["phase3"]["required_stages"]
         self.assertFalse(validate_report(r)["valid"])
 
+    @staticmethod
+    def prompt_finding(**changes):
+        audit = {"location": "CLAUDE.md:14", "pattern": "사실 노후", "confidence": "high", "change": "rewrite"}
+        finding = {"id": "f", "approval_required": True, "diff": "--- a\n+++ a\n@@ -1 +1 @@\n-x\n+y\n"}
+        for key, value in changes.items():
+            (audit if key in audit else finding)[key] = value
+        r = sample(); r["phase5"] = None
+        r["phase3"]["findings"] = [{**finding, "prompt_audit": audit}]
+        return r
+
+    def test_prompt_audit_proposal_and_flag(self):
+        self.assertTrue(validate_report(self.prompt_finding())["valid"])
+        flag = self.prompt_finding(change="flag", confidence="low", diff="", approval_required=False)
+        self.assertTrue(validate_report(flag)["valid"])
+
+    def test_prompt_audit_rejects_unsupported_claims(self):
+        for changes in ({"confidence": "low"}, {"diff": ""}, {"approval_required": False},
+                        {"change": "flag"}, {"location": ""}, {"pattern": " "},
+                        {"confidence": "certain"}, {"change": "delete"}, {"change": ["flag"]}):
+            with self.subTest(changes=changes):
+                self.assertFalse(validate_report(self.prompt_finding(**changes))["valid"])
+        r = self.prompt_finding(); r["phase3"]["findings"][0]["prompt_audit"] = None
+        self.assertFalse(validate_report(r)["valid"])
+
+    def test_prompt_audit_is_rendered_and_escaped(self):
+        from render_report import render, canonical_hash
+        r = self.prompt_finding(location="<b>CLAUDE.md:14")
+        r["phase3"]["summary"] = "범위: 지침 파일 4개"
+        html = render(r, canonical_hash(r))
+        self.assertIn("<dt>사실 노후</dt><dd>&lt;b&gt;CLAUDE.md:14 · 신뢰도 high</dd>", html)
+        self.assertIn("<p>범위: 지침 파일 4개</p>", html)
+
     def test_wrong_model_source(self):
         r = sample(); r["model_review"]["sources"][0]["model"] = "other-model"
         self.assertFalse(validate_report(r)["valid"])

@@ -1,0 +1,5 @@
+{
+  "env": {
+    "EXAMPLE_TOKEN": "FIXTURE-NOT-A-REAL-TOKEN"
+  }
+}

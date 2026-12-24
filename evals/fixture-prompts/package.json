@@ -1,0 +1,8 @@
+{
+  "name": "orchard-notes",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "deploy": "node scripts/deploy.js"
+  }
+}

@@ -12,12 +12,15 @@
   { "query": "Codex AGENTS.md가 너무 길어진 것 같은데 정리해줘", "should_trigger": true },
   { "query": "내 사용자 스킬 전체를 보고 실제로 호출되는지, 작업에 도움이 되는지 확인해줘", "should_trigger": true },
   { "query": "Claude랑 Codex에서 같은 이름의 스킬이 각각 어떻게 작동했는지 최근 대화로 감사해줘", "should_trigger": true },
+  { "query": "CLAUDE.md랑 rules에 서로 모순되는 지침 없는지 봐줘", "should_trigger": true },
+  { "query": "내 지침 파일에 옛날 모델용 문구 남아 있는지 프롬프트 감사해줘", "should_trigger": true },
 
   { "query": "~/.claude/settings.json에 npm 명령 실행 권한 좀 추가해줘", "should_trigger": false },
   { "query": "Codex용 스킬 하나 새로 만들어줘. PDF 정리하는 거", "should_trigger": false },
   { "query": "훅 하나 새로 만들어줘. 커밋할 때마다 테스트 돌리게", "should_trigger": false },
   { "query": "이 레포에 CLAUDE.md 하나 만들어줘", "should_trigger": false },
   { "query": "우리 프로젝트 구조 좀 설명해줘", "should_trigger": false },
+  { "query": "이미지 생성 프롬프트 좀 더 자연스럽게 다듬어줘", "should_trigger": false },
   { "query": "세션 컨텍스트가 꽉 찼는데 지금까지 내용 요약해줘", "should_trigger": false },
   { "query": "이 스킬 새로 하나 만들어줘. PDF 정리하는 거", "should_trigger": false }
 ]
